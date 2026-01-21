@@ -1,6 +1,13 @@
 # stochastix-paper
 
-Code to reproduce results from the paper associated with the [stochastix package](https://github.com/fmottes/stochastix).
+Code to reproduce results from the paper:
+
+> **Gradient-based optimization of exact stochastic kinetic models**  
+> Francesco Mottes, Qian-Ze Zhu, Michael P. Brenner  
+> arXiv:2601.14183 (2026)  
+> [https://arxiv.org/abs/2601.14183](https://arxiv.org/abs/2601.14183)
+
+This repository accompanies the [stochastix package](https://github.com/fmottes/stochastix).
 
 ## Overview
 
@@ -44,7 +51,16 @@ This repository contains code and data to reproduce the experiments and figures 
 
 ## Citation
 
-If you use this code, please cite the associated paper and the [stochastix package](https://github.com/fmottes/stochastix).
+If you use this code, please cite the paper:
+
+```bibtex
+@article{mottes2026gradient,
+  title={Gradient-based optimization of exact stochastic kinetic models},
+  author={Mottes, Francesco and Zhu, Qian-Ze and Brenner, Michael P.},
+  journal={arXiv preprint arXiv:2601.14183},
+  year={2026}
+}
+```
 
 ## Documentation
 
