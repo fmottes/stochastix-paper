@@ -21,7 +21,7 @@ This repository contains code and data to reproduce the experiments and figures 
 
 ## Installation
 
-**Requirements**: Python 3.10 or higher
+**Requirements**: Python 3.10 or higher. See `requirements.txt` for full dependency list.
 
 1. Clone this repository:
    ```bash
@@ -41,17 +41,6 @@ This repository contains code and data to reproduce the experiments and figures 
    pip install "jax[cuda11]"  # For CUDA 11
    ```
 
-## Quick Start
-
-Each experiment folder contains its own README with specific instructions. Start with:
-
-```bash
-cd "01 - Moment matching"
-python main_experiment/train.py
-```
-
-## Requirements
-See `requirements.txt` for full dependency list
 
 ## Citation
 
