@@ -1,0 +1,16 @@
+sigma_min=0.01
+sigma_max=2.5
+n_points=10
+log_scale_sigmas=True
+lambda_sigma=100.0
+lambda_k_tot=100.0
+epochs=1000
+lr=0.05
+batch_size=32
+T_sim=500.0
+output_dir=pareto_results
+partition=seas_gpu
+time=00:30:00
+mem=8G
+gres=gpu:1
+dry_run=False
