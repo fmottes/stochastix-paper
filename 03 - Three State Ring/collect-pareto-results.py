@@ -540,7 +540,7 @@ def main():
                 "rates": data["final_metrics"]["rates"],
                 "K_tot": data["final_metrics"]["K_tot"],
                 "loss": data["final_metrics"]["loss"],
-                "run_dir": str(sigma_dir),
+                "run_dir": sigma_dir.name,
             }
 
             # Extract uncertainty data if available (SEM)
