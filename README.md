@@ -27,6 +27,9 @@ This repository contains code and data to reproduce the experiments and figures 
 - **`04 - ASEP Ring/`**: Inverse design of an ASEP ring with disordered forward rates, maximizing entropy production at fixed average rate.
   - See `04 - ASEP Ring/README.md` for detailed instructions
 
+- **`05 - smFISH DATA/`**: Fitting a 4-state promoter model to single-molecule FISH data (Li & Neuert 2019) by differentiable histogram matching
+  - See `05 - smFISH DATA/README.md` for detailed instructions
+
 - **`data/`**: Shared data files used across experiments
 
 ## Installation

@@ -1,0 +1,27 @@
+{
+  "data_dir": "../../data_Li_Neuert_2019/STL1_04M_nuclear",
+  "exp_replicate": null,
+  "filter_min_count": 0,
+  "k_deg": 0.3,
+  "epochs": 100,
+  "learning_rate": 0.05,
+  "batch_size": 1024,
+  "n_baseline": 4000,
+  "crn_epochs": 1,
+  "max_steps": 10000,
+  "n_sim_samples": 10000,
+  "kde_kernel_bw": 1.01,
+  "seed": 0,
+  "time_points_to_fit": [
+    0,
+    2,
+    4,
+    6,
+    8,
+    10,
+    15,
+    20
+  ],
+  "timestamp": "2026-03-03T06:45:44.299626",
+  "script": "fit_4state_promoter_KL_tri.py"
+}
