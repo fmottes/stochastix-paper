@@ -24,6 +24,9 @@ This repository contains code and data to reproduce the experiments and figures 
 - **`03 - Three State Ring/`**: Inverse design of 3-state ring networks to maximize cycle current under entropy production constraints, generating a Pareto front
   - See `03 - Three State Ring/README.md` for detailed instructions
 
+- **`04 - ASEP Ring/`**: Inverse design of an ASEP ring with disordered forward rates, maximizing entropy production at fixed average rate.
+  - See `04 - ASEP Ring/README.md` for detailed instructions
+
 - **`data/`**: Shared data files used across experiments
 
 ## Installation
