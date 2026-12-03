@@ -30,11 +30,20 @@ This repository contains code and data to reproduce the experiments and figures 
 - **`05 - smFISH DATA/`**: Fitting a 4-state promoter model to single-molecule FISH data (Li & Neuert 2019) by differentiable histogram matching
   - See `05 - smFISH DATA/README.md` for detailed instructions
 
+- **`05a - smFISH DATA Telegraph/`**: Baseline 2-state telegraph model fit to the same Li & Neuert (2019) smFISH data
+  - See `05a - smFISH DATA Telegraph/README.md` for detailed instructions
+
+- **`05b - smFISH DATA Promoter States/`**: Comparison of linear-chain promoter models with 2–6 states fit to the smFISH data across 10 optimization seeds
+  - See `05b - smFISH DATA Promoter States/README.md` for detailed instructions
+
+- **`06 - ABC Comparison/`**: Computational cost comparison between differentiable gradient fitting and ABC-SMC on the 25 telegraph models from experiment 01
+  - See `06 - ABC Comparison/README.md` for detailed instructions
+
 - **`data/`**: Shared data files used across experiments
 
 ## Installation
 
-**Requirements**: Python 3.10 or higher. See `requirements.txt` for full dependency list.
+**Requirements**: Python 3.12 or higher (tested with Python 3.14.10). See `requirements.txt` for full dependency list.
 
 1. Clone this repository:
    ```bash

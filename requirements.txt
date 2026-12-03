@@ -1,31 +1,32 @@
 # Core dependencies for stochastix-paper
 # Install with: pip install -r requirements.txt
-# Requires: Python 3.10 or higher
+# Tested with Python 3.14.10 (requires Python 3.12 or higher)
 
 # Stochastic simulation and optimization
-stochastix>=0.1.0
-jax>=0.4.0
-jaxlib>=0.4.0
-equinox>=0.11.0
-optax>=0.1.0
+stochastix==0.3.1
+jax==0.12.0.1
+jaxlib==0.12.0.1
+equinox==0.13.8
+optax==0.2.8
 
-# Data handling
-pandas>=1.5.0
-numpy>=1.24.0
+# Data handling and scientific computing
+pandas==3.1.0
+numpy==2.5.4
+scipy==1.18.1
 
 # Visualization
-matplotlib>=3.6.0
+matplotlib==3.11.2
 
 # Progress bars
-tqdm>=4.64.0
+tqdm==4.70.1
 
 # Jupyter notebooks (for running notebooks)
-jupyter>=1.0.0
-ipykernel>=6.0.0
+jupyter==1.1.1
+ipykernel==7.4.0
 
 # Parquet file support
-pyarrow>=10.0.0
+pyarrow==26.0.0
 
 # Optional: GPU support (uncomment if using GPU)
-# jax[cuda12]>=0.4.0  # For CUDA 12
-# jax[cuda11]>=0.4.0  # For CUDA 11
+# jax[cuda12]==0.12.0.1  # For CUDA 12
+

@@ -208,3 +208,22 @@ __marimo__/
 
 # MacOS
 .DS_Store
+
+# Slurm / cluster job scripts and logs
+logs/
+*.sbatch
+
+# Experiment 04: redundant pickle mirrors and sweep/per-density diagnostic plots
+04 - ASEP Ring/pareto_L*/*/optimization_results.pkl
+04 - ASEP Ring/pareto_L*/**/*.png
+04 - ASEP Ring/pareto_L*/*.pdf
+
+# Experiment 05/05a/05b: redundant .npz mirrors (repo ships results.pkl)
+05*smFISH DATA*/results/**/results.npz
+
+# Experiment 05b: per-seed diagnostic plots (keep results.pkl and top-level comparison plots)
+05b - smFISH DATA Promoter States/results/n*_states/seed_*/*.png
+
+# Experiments 01/02: intermediate per-network array-job checkpoints
+per_network_fits/
+
