@@ -40,6 +40,10 @@ from tqdm import tqdm
 
 os.environ["XLA_PYTHON_CLIENT_MEM_FRACTION"] = "0.9"
 
+# Simulate past the observation time so stochastix's adaptive time kernel sees events on
+# both sides of it (otherwise its gradient is one-sided). Forward values at T are unchanged.
+T_SIM_FACTOR = 1.5
+
 # Set plot style
 plt.rcParams["font.size"] = 12
 plt.rcParams["figure.figsize"] = (10, 6)
@@ -355,7 +359,7 @@ def loss_fn(
     Multi-timepoint histogram matching loss.
 
     Approach:
-    1. Simulate a single batch of trajectories to T_max = max(time_points)
+    1. Simulate a single batch of trajectories past T_max = max(time_points) (to T_SIM_FACTOR * T_max)
     2. Interpolate all trajectories at each time point
     3. Apply kde_triangular to simulated samples (consistent smoothing) using
        the SAME grid parameters as the target for that time point.
@@ -363,7 +367,7 @@ def loss_fn(
     5. Compute KL divergence loss
 
     Args:
-        model: StochasticModel (T should be set to max(time_points))
+        model: StochasticModel (T should be set to T_SIM_FACTOR * max(time_points))
         x0: Initial state
         sim_keys: Random keys for differentiable samples, shape (batch_size,)
         baseline_keys: Random keys for baseline (stop_gradient) samples
@@ -377,8 +381,10 @@ def loss_fn(
     """
     rna_idx = 0  # RNA species index (alphabetical ordering: RNA, S1, S2, S3, S4)
 
-    # Simulate differentiable batch to T_max (model.T should be set to max time)
-    sim_batch_fn = eqx.filter_vmap(lambda k: model(k, x0, save_propensities=False))
+    # Simulate differentiable batch past the last time point (model.T = T_SIM_FACTOR * T_max)
+    # Propensities are saved so interpolate() can use stochastix's default
+    # adaptive time-kernel gradient estimator (time_kernel_bw='adaptive').
+    sim_batch_fn = eqx.filter_vmap(lambda k: model(k, x0, save_propensities=True))
     # We could JIT this part, but typically the whole update step is JITed.
     sim_results = sim_batch_fn(sim_keys)
 
@@ -513,9 +519,9 @@ def train_model(
     n_grid_points_list = target_data_dict["n_grid_points"]
     n_cells_list = target_data_dict["n_cells"]
 
-    # Ensure model T is set to max(time_points) so we simulate to the latest time
+    # Simulate past the latest observation time (see T_SIM_FACTOR)
     T_max = float(jnp.max(time_points))
-    model = eqx.tree_at(lambda m: m.T, model, T_max)
+    model = eqx.tree_at(lambda m: m.T, model, T_SIM_FACTOR * T_max)
 
     # Wrap loss for gradient computation
     # IMPORTANT: JIT compile the update/loss function for performance
@@ -673,8 +679,8 @@ def simulate_distributions(model, x0, time_points, n_samples=10000, key=None):
     # Generate keys for all samples
     sample_keys = rng.split(key, n_samples)
 
-    # Simulate batch to T_max
-    sim_batch_fn = eqx.filter_vmap(lambda k: model(k, x0, save_propensities=False))
+    # Simulate batch to T_max (propensities saved for the adaptive time kernel)
+    sim_batch_fn = eqx.filter_vmap(lambda k: model(k, x0, save_propensities=True))
     sim_results = sim_batch_fn(sample_keys)
 
     # Interpolate at all time points
@@ -1034,7 +1040,7 @@ def main():
         "--k-deg",
         type=float,
         default=0.3,
-        help="Fixed RNA degradation rate (1/min, default: 0.3)",
+        help="Initial RNA degradation rate (1/min, default: 0.3); fitted along with the other rates",
     )
 
     # Training parameters
@@ -1135,7 +1141,7 @@ def main():
 
     # Initialize model with random parameters
     print("Initializing model...")
-    log_k_deg = jnp.log(args.k_deg)  # Fixed parameter
+    log_k_deg = jnp.log(args.k_deg)  # Initial value; k_deg is fitted too
 
     # Initialize log-rates uniformly in [log(0.1), log(1.0)]
     key, *init_keys = rng.split(key, 8)
@@ -1164,7 +1170,7 @@ def main():
 
     print(f"  Species: {network.species}")
     print(f"  Initial state: {x0}")
-    print(f"  Fixed k_deg: {args.k_deg} /min")
+    print(f"  Initial k_deg: {args.k_deg} /min (fitted)")
     print()
 
     # Simulate initial distributions
@@ -1235,6 +1241,7 @@ def main():
         "n_baseline": args.n_baseline,
         "crn_epochs": args.crn_epochs,
         "max_steps": args.max_steps,
+        "t_sim_factor": T_SIM_FACTOR,
         "n_sim_samples": args.n_sim_samples,
         "kde_kernel_bw": args.kde_kernel_bw,
         "seed": args.seed,

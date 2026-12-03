@@ -43,7 +43,7 @@ python fit_4state_promoter_KL_tri.py \
 This will:
 - Load the three STL1_04M_nuclear replicates and merge them
 - Fit time points 0, 2, 4, 6, 8, 10, 15, 20 min (rising phase)
-- Optimize 7 log-rates by KL-divergence histogram matching (with `k_deg` fixed)
+- Optimize all 8 log-rates (including `k_deg`, initialized at `--k-deg`) by KL-divergence histogram matching
 - Save full results (`results.pkl`, `results.npz`, `final_rates.csv`, `config.json`)
 - Generate diagnostic plots (`training_losses.png`, `fitted_distributions*.png`, `fitted_vs_replicates*.png`, `parameter_convergence*.png`)
 
@@ -84,7 +84,7 @@ The model has 4 promoter states plus a single RNA species:
 - `S2 ↔ S3` with rates `k23`, `k32`
 - `S3 ↔ S4` with rates `k34`, `k43`
 - `S4 → S4 + RNA` with rate `k_tx`
-- `RNA → ∅` with rate `k_deg` (fixed)
+- `RNA → ∅` with rate `k_deg` (fitted; `--k-deg` sets its initial value)
 
 Rates have units of 1/min; time is in minutes. All cells start in `S1` with `RNA = 0`.
 

@@ -195,7 +195,7 @@ def loss_hist_match(true_rna_hist, true_rna_bins, T):
                 T=T,
                 solver=stx.DifferentiableDirect(logits_scale=1.0),
             )
-            return res.interpolate(T).x[idx_RNA]
+            return res.interpolate(T, time_kernel_bw=0).x[idx_RNA]
 
         sim_rna = eqx.filter_vmap(_out)(sim_keys)
 
@@ -358,11 +358,50 @@ OptResults = namedtuple(
     "OptResults", ["network", "losses", "aux_losses", "init_params"]
 )
 
+
+# Array mode: STX_NETWORK_INDEX=i fits only network i and saves it to
+# FIT_DIR; STX_COLLECT=1 loads all saved fits and runs the post-processing below. With neither
+# set, all networks are fitted sequentially in this process. The RNG key is split for every
+# network in all modes, so per-network keys and post-processing keys are identical.
+import json  # noqa
+import sys  # noqa
+
+NETWORK_INDEX = os.environ.get("STX_NETWORK_INDEX")
+NETWORK_INDEX = int(NETWORK_INDEX) if NETWORK_INDEX is not None else None
+COLLECT = os.environ.get("STX_COLLECT") == "1"
+FIT_DIR = os.path.join(FOLDER, "per_network_fits")
+
+
+def _save_fit(i, res):
+    os.makedirs(FIT_DIR, exist_ok=True)
+    eqx.tree_serialise_leaves(os.path.join(FIT_DIR, f"net{i:02d}_network.eqx"), res.network)
+    jnp.save(os.path.join(FIT_DIR, f"net{i:02d}_losses.npy"), res.losses)
+    jnp.save(os.path.join(FIT_DIR, f"net{i:02d}_aux_losses.npy"), res.aux_losses)
+    with open(os.path.join(FIT_DIR, f"net{i:02d}_init_params.json"), "w") as f:
+        json.dump({k: getattr(res.init_params, k) for k in ("k_on", "k_off", "k_tx", "k_mdeg")}, f)
+
+
+def _load_fit(i, key_fit, dt):
+    # Network skeleton with the same structure as the fitted one (0 training epochs).
+    skeleton = fit_one_network(key_fit, dt, epochs=0)[0]
+    network = eqx.tree_deserialise_leaves(os.path.join(FIT_DIR, f"net{i:02d}_network.eqx"), skeleton)
+    losses = jnp.load(os.path.join(FIT_DIR, f"net{i:02d}_losses.npy"))
+    aux_losses = jnp.load(os.path.join(FIT_DIR, f"net{i:02d}_aux_losses.npy"))
+    with open(os.path.join(FIT_DIR, f"net{i:02d}_init_params.json")) as f:
+        init_params = BurstingParams(**json.load(f))
+    return network, losses, aux_losses, init_params
+
 opt_results = []
 for i, dt in enumerate(data_tuples):
-    print(f"Fitting network {i + 1} of {len(data_tuples)}:")
-
     key, key_fit = jax.random.split(key)
+
+    if COLLECT:
+        opt_results += [OptResults(*_load_fit(i, key_fit, dt))]
+        continue
+    if NETWORK_INDEX is not None and i != NETWORK_INDEX:
+        continue
+
+    print(f"Fitting network {i + 1} of {len(data_tuples)}:")
 
     network, losses, aux_losses, init_params = fit_one_network(
         key_fit,
@@ -375,8 +414,13 @@ for i, dt in enumerate(data_tuples):
     )
 
     opt_results += [OptResults(network, losses, aux_losses, init_params)]
+    if NETWORK_INDEX is not None:
+        _save_fit(i, opt_results[-1])
 
     print("-" * 100)
+
+if NETWORK_INDEX is not None:
+    sys.exit(0)
 
 
 # In[ ]:

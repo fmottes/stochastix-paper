@@ -5,6 +5,7 @@ Run this after all jobs have completed.
 """
 
 import argparse
+import importlib.util
 import pickle
 from pathlib import Path
 
@@ -311,6 +312,12 @@ def save_pareto_summary_txt(results: list, output_dir: Path, K_tot_target: float
         )
         f.write("  - Rate errors: (rate_achieved - rate_theory) / rate_theory * 100\n")
         f.write("  - Theory predictions assume optimal symmetric 3-state ring\n")
+        n_avg = successful[0].get("avg_last_n", 1)
+        f.write(
+            f"  - Final fitted rates and K_tot are the parameters averaged over the last {n_avg} "
+            "training epoch(s);\n"
+            f"    achieved sigma, J and loss are averaged over the same {n_avg} epoch(s)\n"
+        )
         f.write(
             "  - F_theory is the cycle affinity per edge (total affinity A = 3*F)\n"
         )
@@ -476,6 +483,66 @@ def find_latest_output_dir() -> Path:
     return max(candidates, key=get_idx)
 
 
+_TRAINING_MODULE = None
+
+
+def _training_module():
+    """Import single-3-states-loop.py (hyphenated name) for its model/current helpers."""
+    global _TRAINING_MODULE
+    if _TRAINING_MODULE is None:
+        path = Path(__file__).resolve().parent / "single-3-states-loop.py"
+        spec = importlib.util.spec_from_file_location("single_3_states_loop", path)
+        _TRAINING_MODULE = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(_TRAINING_MODULE)  # also enables jax x64, as in training
+    return _TRAINING_MODULE
+
+
+def resimulate_uncertainty(rates, hyperparameters, n_resim, seed):
+    """
+    Resimulate n_resim trajectories at the given (final fitted) rates and return
+    mean/std/SEM of J and sigma, computed exactly as in single-3-states-loop.py.
+
+    rates: [k12+, k23+, k31+, k12-, k23-, k31-] (actual rates, not logs)
+    """
+    import equinox as eqx
+    import jax
+    import jax.numpy as jnp
+    import stochastix as stx
+
+    m = _training_module()
+    log_rates = jnp.log(jnp.asarray(rates, dtype=jnp.float64))
+    log_rates_forward, log_rates_backward = log_rates[:3], log_rates[3:]
+    model = stx.StochasticModel(
+        m.build_3state_ring(log_rates_forward, log_rates_backward),
+        solver=stx.DifferentiableDirect(),
+        T=hyperparameters["T_sim"],
+        max_steps=hyperparameters["max_steps_per_sim"],
+    )
+    x0 = jnp.zeros(model.network.n_species).at[0].set(1.0)
+    keys = jax.random.split(jax.random.PRNGKey(seed), n_resim)
+    sims = eqx.filter_vmap(lambda k: model(k, x0, save_propensities=False))(keys)
+
+    J = eqx.filter_vmap(m.compute_current)(sims)
+    sigma = J * m.compute_affinity(log_rates_forward, log_rates_backward)
+    J_std, sigma_std = float(jnp.std(J)), float(jnp.std(sigma))
+    return {
+        "n_resim": n_resim,
+        "seed": seed,
+        # Fraction of trajectories that used every step before reaching T. (stochastix's
+        # time_overflow flag is not used: with save_propensities=False it also fires when the
+        # final time, rebuilt by summing waiting times, lands ~1e-13 below T.)
+        "hit_max_steps_frac": float(
+            jnp.mean((sims.reactions >= 0).sum(axis=-1) >= hyperparameters["max_steps_per_sim"])
+        ),
+        "J_mean": float(jnp.mean(J)),
+        "J_std": J_std,
+        "J_sem": J_std / float(jnp.sqrt(n_resim)),
+        "sigma_mean": float(jnp.mean(sigma)),
+        "sigma_std": sigma_std,
+        "sigma_sem": sigma_std / float(jnp.sqrt(n_resim)),
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(
         description="Collect results from SLURM job array and generate Pareto plot"
@@ -486,7 +553,33 @@ def main():
         default=None,
         help="Output directory with results. If not specified, uses latest pareto_results* dir",
     )
+    parser.add_argument(
+        "--avg-last-n",
+        type=int,
+        default=100,
+        help="Report sigma, J, K_tot, rates and loss as the mean over the last N training "
+        "epochs instead of the final epoch's single-batch estimate (default: 100; "
+        "1 = final epoch only)",
+    )
+    parser.add_argument(
+        "--n-resim",
+        type=int,
+        default=500,
+        help="Trajectories resimulated at the final fitted (averaged) rates for the "
+        "J/sigma uncertainty estimates (default: 500, as in training; 0 = keep the "
+        "training-time estimates, which used the last-epoch rates)",
+    )
+    parser.add_argument(
+        "--resim-seed",
+        type=int,
+        default=0,
+        help="Base PRNG seed for the resimulation (sigma point i uses seed + i; default: 0)",
+    )
     args = parser.parse_args()
+    if args.avg_last_n < 1:
+        parser.error("--avg-last-n must be >= 1")
+    if args.n_resim < 0:
+        parser.error("--n-resim must be >= 0")
 
     if args.output_dir is None:
         output_dir = find_latest_output_dir()
@@ -533,18 +626,39 @@ def main():
             with open(results_file, "rb") as f:
                 data = pickle.load(f)
 
+            # Final fitted values: rates and K_tot are the parameters averaged over the last
+            # N epochs; sigma, J and loss (single-batch estimates that fluctuate from epoch
+            # to epoch) are averaged over the same window.
+            history = data["history"]
+            n_avg = min(args.avg_last_n, len(history["loss"]))
+
+            def tail_mean(key):
+                return np.asarray(history[key])[-n_avg:].mean(axis=0)
+
             result = {
                 "sigma_target": sigma_target,
-                "sigma_achieved": data["final_metrics"]["sigma"],
-                "J": data["final_metrics"]["J"],
-                "rates": data["final_metrics"]["rates"],
-                "K_tot": data["final_metrics"]["K_tot"],
-                "loss": data["final_metrics"]["loss"],
+                "sigma_achieved": float(tail_mean("sigma_hat")),
+                "J": float(tail_mean("J_hat_exact")),
+                "rates": tail_mean("rates"),
+                "K_tot": float(tail_mean("K_tot")),
+                "loss": float(tail_mean("loss")),
+                "avg_last_n": n_avg,
                 "run_dir": sigma_dir.name,
             }
 
-            # Extract uncertainty data if available (SEM)
-            if "uncertainty" in data:
+            # Uncertainty (SEM): resimulate at the final fitted (averaged) rates so the
+            # statistics describe the reported model; fall back to training-time estimates.
+            if args.n_resim > 0:
+                unc = resimulate_uncertainty(
+                    result["rates"],
+                    data["hyperparameters"],
+                    args.n_resim,
+                    args.resim_seed + len(results),
+                )
+                result["uncertainty"] = unc
+                result["J_sem"] = unc["J_sem"]
+                result["sigma_sem"] = unc["sigma_sem"]
+            elif "uncertainty" in data:
                 unc = data["uncertainty"]
                 result["J_sem"] = unc.get("J_sem")
                 result["sigma_sem"] = unc.get("sigma_sem")
