@@ -21,6 +21,9 @@ This repository contains code and data to reproduce the experiments and figures 
 - **`02 - Synthetic Histograms/`**: Fitting two-state promoter models using histogram matching with differentiable stochastic simulation
   - See `02 - Synthetic Histograms/README.md` for detailed instructions
 
+- **`02a - Hyperparameter Sensitivity/`**: Sensitivity of gradient quality and histogram fit quality to $N$, $M$, and temperature $\tau$ on a single telegraph network
+  - See `02a - Hyperparameter Sensitivity/README.md` for detailed instructions
+
 - **`03 - Three State Ring/`**: Inverse design of 3-state ring networks to maximize cycle current under entropy production constraints, generating a Pareto front
   - See `03 - Three State Ring/README.md` for detailed instructions
 
