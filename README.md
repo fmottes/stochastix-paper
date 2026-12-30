@@ -21,20 +21,29 @@ This repository contains code and data to reproduce the experiments and figures 
 - **`02 - Synthetic Histograms/`**: Fitting two-state promoter models using histogram matching with differentiable stochastic simulation
   - See `02 - Synthetic Histograms/README.md` for detailed instructions
 
+- **`02a - Hyperparameter Sensitivity/`**: Sensitivity of gradient quality and histogram fit quality to $N$, $M$, and temperature $\tau$ on a single telegraph network
+  - See `02a - Hyperparameter Sensitivity/README.md` for detailed instructions
+
+- **`02b - MLE Comparison/`**: Comparison of differentiable histogram matching (experiment 02) against exact analytical steady-state MLE across all 25 telegraph models
+  - See `02b - MLE Comparison/README.md` for detailed instructions
+
 - **`03 - Three State Ring/`**: Inverse design of 3-state ring networks to maximize cycle current under entropy production constraints, generating a Pareto front
   - See `03 - Three State Ring/README.md` for detailed instructions
 
 - **`04 - ASEP Ring/`**: Inverse design of an ASEP ring with disordered forward rates, maximizing entropy production at fixed average rate.
   - See `04 - ASEP Ring/README.md` for detailed instructions
 
-- **`05 - smFISH DATA/`**: Fitting a 4-state promoter model to single-molecule FISH data (Li & Neuert 2019) by differentiable histogram matching
+- **`05 - smFISH DATA/`**: Fitting multi-state promoter models ($N = 2\text{–}6$, including the 2-state telegraph and 4-state models across 10 seeds each) to single-molecule FISH data (Li & Neuert 2019) by differentiable histogram matching
   - See `05 - smFISH DATA/README.md` for detailed instructions
+
+- **`06 - ABC Comparison/`**: Computational cost comparison between differentiable gradient fitting and ABC-SMC on the 25 telegraph models from experiment 01
+  - See `06 - ABC Comparison/README.md` for detailed instructions
 
 - **`data/`**: Shared data files used across experiments
 
 ## Installation
 
-**Requirements**: Python 3.10 or higher. See `requirements.txt` for full dependency list.
+**Requirements**: Python 3.12 or higher (tested with Python 3.14.10). See `requirements.txt` for full dependency list.
 
 1. Clone this repository:
    ```bash

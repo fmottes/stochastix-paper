@@ -266,7 +266,6 @@ def train_model(
     learning_rate=1e-2,
     batch_size=64,
     n_epochs=250,
-    T_sim=500.0,
     key=None,
     verbose=True,
     log_interval=None,
@@ -314,7 +313,7 @@ def train_model(
 
     if verbose:
         print(f"Starting optimization for {n_epochs} iterations...")
-        print(f"Batch size: {batch_size}, Simulation time: {T_sim}")
+        print(f"Batch size: {batch_size}, Simulation time: {model.T}")
         print(f"lambda_sigma: {lambda_sigma}, sigma_target: {sigma_target}")
         print(f"lambda_k_tot: {lambda_k_tot}, K_tot: {K_tot:.4f}\n")
 
@@ -482,7 +481,6 @@ if __name__ == "__main__":
         learning_rate=learning_rate,
         batch_size=batch_size,
         n_epochs=n_epochs,
-        T_sim=T_sim,
         key=key,
         verbose=True,
         log_interval=None,

@@ -15,7 +15,7 @@ Starting from disordered forward rates `k⁺_i` and a fixed backward rate `k⁻`
 ├── submit_pareto_front.py          # Script to submit parallel optimization jobs
 ├── collect_pareto_results.py       # Script to collect and visualize results
 ├── publication_figures/            # Publication-ready figures
-│   ├── analysis_asep.ipynb         # Notebook to generate all figures
+│   ├── generate_figures.py         # Script to generate df_pareto_combined.csv and all 7 PDFs
 │   ├── df_pareto_combined.csv      # Combined L=10 and L=30 results
 │   └── *.pdf                       # Generated figures
 ├── pareto_L10/                     # Optimization results for L=10
@@ -44,9 +44,10 @@ python asep_ring.py \
     --disorder 0.5 \
     --epochs 100 \
     --lr 0.05 \
-    --batch-size 8 \
+    --batch-size 16 \
     --T-sim 100.0
 ```
+*(Use `--batch-size 8` for `L = 10` and `--batch-size 16` for `L = 30` to match the committed `pareto_L10` and `pareto_L30` runs.)*
 
 This will:
 - Optimize forward rates to maximize entropy production at fixed sum `Σk⁺ = L`
@@ -62,10 +63,12 @@ To sweep over densities and reconstruct the fundamental diagram:
    python submit_pareto_front.py \
        --L 30 \
        --N-min 3 --N-max 27 --n-points 9 \
-       --epochs 100
+       --epochs 100 \
+       --batch-size 16 \
+       --output-dir pareto_L30
    ```
 
-2. **Collect results** after all jobs complete:
+2. **Collect results** after all jobs complete (reads `.pkl` or falls back to `.npz` directly):
    ```bash
    python collect_pareto_results.py --output-dir pareto_L30
    ```
@@ -78,10 +81,9 @@ To sweep over densities and reconstruct the fundamental diagram:
 
 ### Generate Publication Figures
 
-Run the Jupyter notebook to generate all publication figures:
-
 ```bash
-jupyter notebook publication_figures/analysis_asep.ipynb
+cd publication_figures
+python generate_figures.py
 ```
 
 ## Outputs
@@ -89,7 +91,7 @@ jupyter notebook publication_figures/analysis_asep.ipynb
 ### Optimization Results
 
 Each `N_*/` directory contains:
-- **optimization_results.npz**: Full optimization history including hyperparameters, initial conditions, training history (loss, J, σ, rates over iterations), final metrics, and uncertainty quantification. A fresh single run of `asep_ring.py` also writes a pickled `optimization_results.pkl` mirror, used by `collect_pareto_results.py` when re-aggregating; the committed repo ships only the `.npz`.
+- **optimization_results.npz**: Full optimization history including hyperparameters, initial conditions (`rates_init_forward`), training history (loss, J, σ, rates over iterations), final metrics, and uncertainty quantification. A fresh single run of `asep_ring.py` also writes a pickled `optimization_results.pkl` mirror; the committed repo ships only the `.npz`, which `collect_pareto_results.py` reads directly.
 
 ### Publication Figures
 

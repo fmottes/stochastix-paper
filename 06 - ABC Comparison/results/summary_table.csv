@@ -1,0 +1,62 @@
+,value
+networks,25.0
+grad: median total trajectories,302400.0
+grad: median total time (s),105.00210006535053
+grad: median final moment error,0.014655015143284489
+grad: median final parameter error,0.030337292130316218
+grad_batched: median total trajectories,302400.0
+grad_batched: median total time (s),5.7485008454322815
+grad_batched: median final moment error,0.014655015143284489
+grad_batched: median final parameter error,0.030337292130316218
+abc: median total trajectories,175750000.0
+abc: median total time (s),571.8933988641948
+abc: median final moment error,0.01367524376078011
+abc: median final parameter error,0.024255811245075476
+grad: networks reaching moment10,25.0
+grad: median trajectories to moment10,60480.0
+grad: median time (s) to moment10,21.07138211093843
+grad_batched: networks reaching moment10,25.0
+grad_batched: median trajectories to moment10,60480.0
+grad_batched: median time (s) to moment10,1.1495168648660183
+abc: networks reaching moment10,25.0
+abc: median trajectories to moment10,11000000.0
+abc: median time (s) to moment10,35.91517627798021
+median ratio ABC/grad trajectories to moment10 (25 networks where both reach),155.8048433048433
+median ratio ABC/grad time to moment10 (25 networks where both reach),1.4612667117128757
+median ratio ABC/grad_batched time to moment10 (25 networks where both reach),26.740750271195918
+grad: networks reaching moment5,25.0
+grad: median trajectories to moment5,207144.0
+grad: median time (s) to moment5,72.00640782248229
+grad_batched: networks reaching moment5,25.0
+grad_batched: median trajectories to moment5,207144.0
+grad_batched: median time (s) to moment5,3.9376234555244447
+abc: networks reaching moment5,23.0
+abc: median trajectories to moment5,14250000.0
+abc: median time (s) to moment5,46.59028356592171
+median ratio ABC/grad trajectories to moment5 (23 networks where both reach),92.33491376348519
+median ratio ABC/grad time to moment5 (23 networks where both reach),0.871552402826786
+median ratio ABC/grad_batched time to moment5 (23 networks where both reach),15.86562221730993
+grad: networks reaching param10,21.0
+grad: median trajectories to param10,92232.0
+grad: median time (s) to param10,32.08150947280228
+grad_batched: networks reaching param10,21.0
+grad_batched: median trajectories to param10,92232.0
+grad_batched: median time (s) to param10,1.753147243782878
+abc: networks reaching param10,25.0
+abc: median trajectories to param10,11000000.0
+abc: median time (s) to param10,35.8616657279199
+median ratio ABC/grad trajectories to param10 (21 networks where both reach),128.00819252432154
+median ratio ABC/grad time to param10 (21 networks where both reach),1.206239134398662
+median ratio ABC/grad_batched time to param10 (21 networks where both reach),21.972724401855462
+grad: networks reaching param5,19.0
+grad: median trajectories to param5,130032.0
+grad: median time (s) to param5,45.16289480216801
+grad_batched: networks reaching param5,19.0
+grad_batched: median trajectories to param5,130032.0
+grad_batched: median time (s) to param5,2.471706582605839
+abc: networks reaching param5,23.0
+abc: median trajectories to param5,14750000.0
+abc: median time (s) to param5,48.15917482296936
+median ratio ABC/grad trajectories to param5 (19 networks where both reach),111.37749853027631
+median ratio ABC/grad time to param5 (19 networks where both reach),1.0483699651882599
+median ratio ABC/grad_batched time to param5 (19 networks where both reach),19.09542402509178

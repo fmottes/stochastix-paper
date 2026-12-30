@@ -28,7 +28,7 @@ def main():
         "--sigma-max",
         type=float,
         default=2.5,
-        help="Maximum sigma target (default: 2.0)",
+        help="Maximum sigma target (default: 2.5)",
     )
     parser.add_argument(
         "--n-points",
@@ -57,7 +57,7 @@ def main():
         "--epochs",
         type=int,
         default=1000,
-        help="Number of training epochs per point (default: 500)",
+        help="Number of training epochs per point (default: 1000)",
     )
     parser.add_argument(
         "--lr",
@@ -159,8 +159,8 @@ def main():
 
         # Build the command to run
         run_cmd = (
-            f"cd {run_dir} && "
-            f"uv run {SINGLE_SCRIPT} "
+            f'cd "{run_dir}" && '
+            f'python "{SINGLE_SCRIPT}" '
             f"--sigma-target {sigma} "
             f"--lambda-sigma {args.lambda_sigma} "
             f"--lambda-k-tot {args.lambda_k_tot} "
@@ -205,7 +205,7 @@ def main():
         print(f"Job IDs: {', '.join(job_ids)}")
         print("\nMonitor with: squeue -u $USER")
         print("After completion, collect results with:")
-        print(f"  uv run collect-pareto-results.py --output-dir {args.output_dir}")
+        print(f"  python collect-pareto-results.py --output-dir {output_dir}")
 
 
 if __name__ == "__main__":

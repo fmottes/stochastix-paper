@@ -15,15 +15,16 @@ This experiment explores the trade-off between cycle current (J) and entropy pro
 ├── submit-pareto-front.py             # Script to submit parallel optimization jobs
 ├── collect-pareto-results.py          # Script to collect and visualize results
 ├── publication_figures/               # Publication-ready figures
-│   ├── generate_figures.ipynb         # Notebook to generate all figures
+│   ├── generate_figures.py            # Script to generate df_pareto.csv and all 9 PDFs
 │   ├── df_pareto.csv                  # Processed Pareto front data
 │   └── *.pdf                          # Generated figures
 └── pareto_results/                    # Optimization results
     ├── config.txt                     # Run configuration
+    ├── pareto-front.pdf               # Quick-look Pareto front from collect script
     ├── pareto_summary.txt             # Summary statistics
     ├── pareto_results.pkl             # Collected results (pickle)
     ├── sigma_values.npy               # Array of sigma values tested
-    └── sigma_*/                        # Results for each sigma value
+    └── sigma_*/                       # Results for each sigma value
         ├── optimization_results.pkl   # Full optimization history
         ├── optimization_results.npz   # Arrays for easy loading
         ├── rate-evolution.png         # Rate evolution during optimization
@@ -67,9 +68,13 @@ To compute the full Pareto front across multiple sigma values:
        --epochs 1000
    ```
 
-2. **Collect results** after all jobs complete:
+2. **Collect results** after all jobs complete (averaging fitted rates over the last 100 epochs and re-simulating 500 trajectories per point):
    ```bash
-   python collect-pareto-results.py --output-dir pareto_results
+   python collect-pareto-results.py \
+       --output-dir pareto_results \
+       --avg-last-n 100 \
+       --n-resim 500 \
+       --resim-seed 0
    ```
 
    This generates:
@@ -79,16 +84,9 @@ To compute the full Pareto front across multiple sigma values:
 
 ### Generate Publication Figures
 
-Run the Jupyter notebook to generate all publication figures:
-
 ```bash
-jupyter notebook publication_figures/generate_figures.ipynb
-```
-
-Or convert to script and run:
-```bash
-jupyter nbconvert --to script publication_figures/generate_figures.ipynb
-python publication_figures/generate_figures.py
+cd publication_figures
+python generate_figures.py
 ```
 
 ## Outputs
@@ -113,7 +111,7 @@ The `publication_figures/` directory contains:
 - **absolute-errors.pdf**: Absolute errors vs theory
 - **forward-rates.pdf**: Forward rate comparisons
 - **backward-rates.pdf**: Backward rate comparisons
-- **forward-backward-rates-*.pdf**: Combined rate plots
+- **forward-backward-rates.pdf**, **forward-backward-rates-combined.pdf**: Stacked and single-axis rate plots
 - **df_pareto.csv**: Processed data for further analysis
 
 ## Methodology
@@ -126,9 +124,11 @@ The network consists of three states (S1, S2, S3) forming a cycle:
 
 ### Optimization Objective
 
-Maximize cycle current J subject to:
+Maximize cycle current J (estimated via the differentiable propensity integral along simulated trajectories) subject to:
 1. **Entropy constraint**: σ ≈ σ_target (log-penalty)
 2. **Rate constraint**: Sum of all rates ≈ K_tot (log-penalty)
+
+Backward-rate gradients are averaged across the three reverse edges at each step (`k12- = k23- = k31-`), while forward rates are optimized independently.
 
 Loss function:
 ```

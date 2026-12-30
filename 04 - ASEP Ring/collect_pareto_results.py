@@ -10,7 +10,7 @@ The "Restoring Symmetry in Disordered Transport" problem:
 - Expected: J = k̄ * ρ * (1 - ρ) (the parabolic fundamental diagram)
 
 Usage:
-    uv run collect_pareto_results.py --output-dir pareto_results
+    python collect_pareto_results.py --output-dir pareto_L30
 
 This will:
 1. Load results from each N_* subdirectory
@@ -546,7 +546,9 @@ def main():
         print(f"Read from config: L={L}, k_bar_target={k_bar_target}")
 
     # Find all N_* directories (new format) or power_* directories (old format)
-    result_dirs = sorted(output_dir.glob("N_*")) or sorted(output_dir.glob("power_*"))
+    result_dirs = sorted(p for p in output_dir.glob("N_*") if p.is_dir()) or sorted(
+        p for p in output_dir.glob("power_*") if p.is_dir()
+    )
 
     if len(result_dirs) == 0:
         print(f"ERROR: No N_* or power_* directories found in {output_dir}")
@@ -579,46 +581,69 @@ def main():
             continue
 
         results_file = result_dir / "optimization_results.pkl"
+        npz_file = result_dir / "optimization_results.npz"
 
-        if not results_file.exists():
+        if not results_file.exists() and not npz_file.exists():
             print(f"  {dir_name}: MISSING results file")
             failed.append(dir_name)
             results.append(None)
             continue
 
         try:
-            with open(results_file, "rb") as f:
-                data = pickle.load(f)
+            if results_file.exists():
+                with open(results_file, "rb") as f:
+                    data = pickle.load(f)
 
-            # Get N from hyperparameters if not parsed from directory
-            if N is None:
-                N = data["hyperparameters"]["N"]
-                density = N / L
+                # Get N from hyperparameters if not parsed from directory
+                if N is None:
+                    N = data["hyperparameters"]["N"]
+                    density = N / L
 
-            # Handle both old format ('rates') and new format ('rates_forward')
-            fm = data["final_metrics"]
-            rates = fm.get("rates_forward", fm.get("rates"))
+                # Handle both old format ('rates') and new format ('rates_forward')
+                fm = data["final_metrics"]
+                rates = fm.get("rates_forward", fm.get("rates"))
 
-            result = {
-                "N": N,
-                "density": density,
-                "J": fm["J"],
-                "k_bar": fm["k_bar"],
-                "rates": rates,
-                "rate_sum": fm["rate_sum"],
-                "rate_cv": fm["rate_cv"],
-                "loss": fm["loss"],
-                "run_dir": result_dir.name,
-            }
+                result = {
+                    "N": N,
+                    "density": density,
+                    "J": fm["J"],
+                    "k_bar": fm["k_bar"],
+                    "rates": rates,
+                    "rate_sum": fm["rate_sum"],
+                    "rate_cv": fm["rate_cv"],
+                    "loss": fm["loss"],
+                    "run_dir": result_dir.name,
+                }
 
-            # Extract uncertainty data if available
-            if "uncertainty" in data:
-                unc = data["uncertainty"]
-                result["J_sem"] = unc.get("J_sem")
-                result["J_mean"] = unc.get("J_mean")
+                # Extract uncertainty data if available
+                if "uncertainty" in data:
+                    unc = data["uncertainty"]
+                    result["J_sem"] = unc.get("J_sem")
+                    result["J_mean"] = unc.get("J_mean")
+                else:
+                    result["J_sem"] = None
+                    result["J_mean"] = None
             else:
-                result["J_sem"] = None
-                result["J_mean"] = None
+                npz = np.load(npz_file, allow_pickle=True)
+                if N is None:
+                    N = int(npz["N"])
+                    density = N / L
+                rates = np.asarray(
+                    npz["final_rates_forward"] if "final_rates_forward" in npz.files else npz["final_rates"]
+                )
+                result = {
+                    "N": N,
+                    "density": density,
+                    "J": float(npz["final_J"]),
+                    "k_bar": float(npz["final_k_bar"]),
+                    "rates": rates,
+                    "rate_sum": float(npz["final_rate_sum"]),
+                    "rate_cv": float(npz["final_rate_cv"]),
+                    "loss": float(npz["final_loss"]),
+                    "run_dir": result_dir.name,
+                    "J_sem": float(npz["J_sem"]) if "J_sem" in npz.files else None,
+                    "J_mean": float(npz["J_mean"]) if "J_mean" in npz.files else None,
+                }
 
             results.append(result)
 

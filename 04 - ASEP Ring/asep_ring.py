@@ -2,7 +2,7 @@
 #
 # Problem: Given an ASEP ring with site-dependent forward rates k⁺_i
 # and a fixed backward rate k⁻, find the forward rate distribution that
-# maximizes steady-state current under an entropy production constraint.
+# maximizes entropy production σ = J × A subject to a fixed forward-rate sum Σk⁺_i = L.
 #
 # Theorem: For a 1D ring with hard-core exclusion, the current is strictly
 # maximized when all hopping rates are identical (k_i = k).
@@ -387,7 +387,6 @@ def train_model(
     learning_rate: float = 1e-2,
     batch_size: int = 64,
     n_epochs: int = 500,
-    T_sim: float = 100.0,
     key=None,
     verbose: bool = True,
     log_interval: int = None,
@@ -410,7 +409,6 @@ def train_model(
         learning_rate: Adam learning rate
         batch_size: Number of trajectories per batch
         n_epochs: Number of training epochs
-        T_sim: Simulation time per trajectory
         key: Random key
         verbose: Print progress
         log_interval: Print detailed logs every N iterations
@@ -698,7 +696,6 @@ if __name__ == "__main__":
         learning_rate=learning_rate,
         batch_size=batch_size,
         n_epochs=n_epochs,
-        T_sim=T_sim,
         key=key,
         verbose=True,
         log_interval=None,

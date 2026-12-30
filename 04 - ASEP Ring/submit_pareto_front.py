@@ -10,7 +10,7 @@ The "Restoring Symmetry in Disordered Transport" problem:
 - Expected: Uniform rates, J = k̄ * rho * (1 - rho)
 
 Usage:
-    uv run submit_pareto_front.py --L 30 --N-min 1 --N-max 29 --n-points 15
+    python submit_pareto_front.py --L 30 --N-min 1 --N-max 29 --n-points 15
 
 This will submit n-points jobs, each optimizing ASEP current at a different
 density, allowing construction of the fundamental diagram J vs rho.
@@ -212,7 +212,7 @@ def main():
         # Build the command to run
         run_cmd = (
             f'cd "{run_dir}" && '
-            f'uv run "{SINGLE_SCRIPT}" '
+            f'python "{SINGLE_SCRIPT}" '
             f"--L {L} "
             f"--N {N} "
             f"--lambda-rate-sum {args.lambda_rate_sum} "
@@ -259,7 +259,7 @@ def main():
         print(f"Job IDs: {', '.join(job_ids)}")
         print("\nMonitor with: squeue -u $USER")
         print("After completion, collect results with:")
-        print(f"  uv run collect_pareto_results.py --output-dir {output_dir}")
+        print(f"  python collect_pareto_results.py --output-dir {output_dir}")
 
 
 if __name__ == "__main__":
